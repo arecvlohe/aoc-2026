@@ -47,21 +47,19 @@ const compute = (input) => {
   const numbers = { 0: [] };
 
   for (const item of values) {
-    if (append(item)) {
-      const value = comp(item)(0);
+    const value = comp(item)(0);
 
-      if (value && !numbers[value]) numbers[value] = `${item}`;
+    if (value && !numbers[value]) numbers[value] = `${item}`;
 
-      for (const it of values) {
-        const val = comp(it)(value);
+    for (const it of values) {
+      const val = comp(it)(value);
 
-        if (val && !numbers[val]) numbers[val] = `${item} ${it}`;
+      if (val && !numbers[val]) numbers[val] = `${item} ${it}`;
 
-        for (const i of values) {
-          const v = comp(i)(val);
+      for (const i of values) {
+        const v = comp(i)(val);
 
-          if (v && !numbers[v]) numbers[v] = `${item} ${it} ${i}`;
-        }
+        if (v && !numbers[v]) numbers[v] = `${item} ${it} ${i}`;
       }
     }
   }
@@ -71,3 +69,25 @@ const compute = (input) => {
 
 console.log({ result: compute(testInput) });
 console.log({ result: compute(input) });
+
+const compute2 = (
+  slice = input.split(/\s+/).length,
+  value = 0,
+  item = "",
+  numbers = {},
+) => {
+  const values = input.split(/\s+/).slice(0, slice);
+
+  for (const it of values) {
+    const val = comp(it)(value);
+    const pattern = `${item} ${it}`.trim();
+
+    if (val.toString().length < 5 && !numbers[val]) numbers[val] = `${pattern}`;
+
+    return compute2(slice - 1, val, pattern, numbers);
+  }
+
+  return numbers;
+};
+
+console.log({ result: compute2() });
